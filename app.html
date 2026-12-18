@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Test your knowledge of BYU athletics with a 10-question trivia challenge.">
+  <title>BYU Sports Trivia Challenge</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #062b4f;
+      --navy-dark: #041d36;
+      --blue: #174d77;
+      --gold: #c69a35;
+      --gold-light: #e0bd68;
+      --ink: #172a3c;
+      --muted: #66798a;
+      --line: #dce4ea;
+      --paper: #fff;
+      --wash: #f2f5f7;
+      --green: #1c684a;
+      --red: #a83a36;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background: var(--wash);
+      font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, select { font: inherit; }
+    a { color: inherit; }
+
+    .topbar { color: white; background: var(--navy-dark); border-bottom: 3px solid var(--gold); }
+    .topbar-inner { display: flex; width: min(1120px, calc(100% - 48px)); min-height: 70px; align-items: center; justify-content: space-between; gap: 24px; margin: auto; }
+    .brand { color: white; font-size: .84rem; font-weight: 850; letter-spacing: .13em; text-decoration: none; }
+    .brand span { color: var(--gold-light); }
+    .back-links { display: flex; flex-wrap: wrap; gap: 24px; }
+    .back-links a { color: rgba(255,255,255,.78); font-size: .8rem; font-weight: 650; text-decoration-color: rgba(224,189,104,.7); text-underline-offset: 5px; }
+    .back-links a:hover { color: var(--gold-light); }
+
+    .page-shell { width: min(920px, calc(100% - 40px)); margin: 0 auto; padding: 52px 0 40px; }
+    .intro { margin-bottom: 26px; text-align: center; }
+    .eyebrow { margin: 0 0 9px; color: #8a6b27; font-size: .68rem; font-weight: 850; letter-spacing: .18em; }
+    h1 { margin: 0; color: var(--navy); font-size: clamp(2.25rem, 5vw, 3.5rem); font-weight: 760; letter-spacing: -.055em; line-height: 1.06; }
+    .intro-copy { max-width: 610px; margin: 14px auto 0; color: var(--muted); font-size: .98rem; }
+
+    .game-card { overflow: hidden; background: var(--paper); border: 1px solid #e2e8ed; box-shadow: 0 18px 50px rgba(4,29,54,.09); }
+    .card-topline { height: 5px; background: linear-gradient(90deg, var(--gold) 0%, var(--gold-light) 45%, var(--navy) 45%, var(--navy) 100%); }
+    .setup-panel, .game-panel, .results-panel { padding: clamp(24px, 5vw, 46px); }
+    .setup-panel { text-align: center; }
+    .setup-panel h2, .results-panel h2 { margin: 0; color: var(--navy); font-size: 1.55rem; letter-spacing: -.025em; }
+    .setup-copy { max-width: 535px; margin: 9px auto 25px; color: var(--muted); font-size: .9rem; }
+    .difficulty-label { display: block; margin-bottom: 8px; color: var(--navy); font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-align: left; text-transform: uppercase; }
+    .difficulty-wrap { width: min(100%, 410px); margin: 0 auto 18px; text-align: left; }
+    .difficulty-select { width: 100%; min-height: 49px; padding: 0 14px; color: var(--navy); background: white; border: 1px solid #b9c7d2; border-radius: 3px; }
+    .difficulty-help { margin: 8px 0 0; color: var(--muted); font-size: .76rem; }
+    .primary-button, .secondary-button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 12px; padding: 0 22px; border: 0; border-radius: 3px; cursor: pointer; font-size: .86rem; font-weight: 800; transition: background .18s ease, transform .18s ease, box-shadow .18s ease; }
+    .primary-button { color: var(--navy-dark); background: var(--gold-light); box-shadow: 0 4px 0 #b18c3d; }
+    .primary-button:hover { background: #efd184; box-shadow: 0 5px 0 #b18c3d; transform: translateY(-1px); }
+    .primary-button:active { box-shadow: 0 1px 0 #b18c3d; transform: translateY(3px); }
+    .secondary-button { color: var(--navy); background: white; border: 1px solid #b9c7d2; }
+    .secondary-button:hover { background: var(--wash); }
+    button:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+    [hidden] { display: none !important; }
+    .game-panel { padding-top: 30px; }
+    .game-meta { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 15px; }
+    .mode-label { color: var(--navy); font-size: .72rem; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+    .question-count { color: var(--muted); font-size: .8rem; text-align: center; }
+    .score-chip { justify-self: end; padding: 7px 11px; color: white; background: var(--navy); border-radius: 2px; font-size: .77rem; font-weight: 750; white-space: nowrap; }
+    .progress-track { height: 7px; overflow: hidden; margin: 16px 0 30px; background: #e7edf1; border-radius: 99px; }
+    .progress-fill { width: 0; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: inherit; transition: width .3s ease; }
+    .question-kicker { margin: 0 0 7px; color: #8a6b27; font-size: .66rem; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+    .question-text { margin: 0 0 23px; color: var(--navy-dark); font-size: clamp(1.25rem, 3vw, 1.7rem); font-weight: 700; letter-spacing: -.025em; line-height: 1.3; }
+    .answer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .answer-button { display: flex; min-height: 62px; align-items: center; gap: 13px; padding: 12px 15px; color: var(--ink); background: white; border: 1px solid var(--line); border-radius: 3px; cursor: pointer; text-align: left; transition: border-color .16s ease, background .16s ease, transform .16s ease; }
+    .answer-button:hover:not(:disabled) { background: #f8fafb; border-color: var(--gold); transform: translateY(-1px); }
+    .answer-letter { display: grid; width: 28px; height: 28px; flex: 0 0 auto; place-items: center; color: var(--navy); background: #edf2f5; border-radius: 50%; font-size: .7rem; font-weight: 850; }
+    .answer-text { font-size: .86rem; font-weight: 620; }
+    .answer-button:disabled { cursor: default; }
+    .answer-button.is-correct { color: #154b37; background: #edf7f1; border-color: #6aa284; }
+    .answer-button.is-correct .answer-letter { color: white; background: var(--green); }
+    .answer-button.is-wrong { color: #7e2c29; background: #fbefee; border-color: #d0938f; }
+    .answer-button.is-wrong .answer-letter { color: white; background: var(--red); }
+    .answer-button.is-reveal { border-color: #6aa284; }
+    .feedback { min-height: 0; margin-top: 18px; padding: 0; border-radius: 3px; }
+    .feedback.has-message { padding: 14px 16px; background: var(--wash); }
+    .feedback-title { margin: 0 0 3px; color: var(--navy); font-size: .86rem; font-weight: 850; }
+    .feedback.correct .feedback-title { color: var(--green); }
+    .feedback.incorrect .feedback-title { color: var(--red); }
+    .feedback-copy { margin: 0; color: #536779; font-size: .82rem; }
+    .game-actions { display: flex; justify-content: flex-end; margin-top: 20px; }
+
+    .results-panel { text-align: center; }
+    .result-emblem { display: grid; width: 68px; height: 68px; place-items: center; margin: 0 auto 17px; color: var(--navy-dark); background: #f5e9c8; border: 1px solid #e6d19a; border-radius: 50%; font-size: 1.5rem; }
+    .results-panel h2 { font-size: clamp(1.7rem, 4vw, 2.2rem); }
+    .result-score { margin: 13px 0 4px; color: var(--navy); font-size: clamp(2.5rem, 8vw, 4.6rem); font-weight: 850; letter-spacing: -.065em; line-height: 1; }
+    .result-detail { margin: 0; color: var(--muted); font-size: .94rem; }
+    .result-note { max-width: 500px; margin: 18px auto 25px; color: var(--muted); font-size: .88rem; }
+    .result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+    .sources { margin-top: 24px; padding: 18px 22px; color: var(--muted); background: rgba(255,255,255,.72); border: 1px solid #e2e8ed; font-size: .76rem; }
+    .sources summary { color: var(--navy); cursor: pointer; font-weight: 800; }
+    .sources ul { display: flex; flex-wrap: wrap; gap: 8px 20px; padding-left: 18px; margin: 12px 0 2px; }
+    .sources a { color: #315d7e; text-underline-offset: 3px; }
+    .page-footer { padding: 8px 0 30px; color: #738392; font-size: .72rem; text-align: center; }
+
+    @media (max-width: 620px) {
+      .topbar-inner { width: calc(100% - 32px); align-items: flex-start; flex-direction: column; justify-content: center; gap: 7px; padding: 12px 0; }
+      .back-links { gap: 17px; }
+      .back-links a { font-size: .74rem; }
+      .page-shell { width: calc(100% - 28px); padding-top: 35px; }
+      .intro-copy { font-size: .9rem; }
+      .game-meta { grid-template-columns: 1fr auto; gap: 10px; }
+      .question-count { grid-column: 1; grid-row: 2; text-align: left; }
+      .score-chip { grid-column: 2; grid-row: 1 / span 2; }
+      .progress-track { margin: 13px 0 25px; }
+      .answer-grid { grid-template-columns: 1fr; gap: 9px; }
+      .answer-button { min-height: 55px; }
+      .game-panel { padding: 23px 19px; }
+      .sources { padding: 15px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">BYU <span>SPORTS MEDIA</span></a>
+      <nav class="back-links" aria-label="Portfolio pages">
+        <a href="index.html">← Portfolio</a>
+        <a href="scratch.html">From-scratch page</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">COUGAR KNOWLEDGE · 10 QUESTIONS</p>
+      <h1 id="page-title">BYU Sports Trivia<br>Challenge</h1>
+      <p class="intro-copy">Take on ten questions about BYU athletics. Choose a difficulty, track your score, and see how much Cougar history you know.</p>
+    </section>
+
+    <section class="game-card" aria-label="BYU sports trivia game">
+      <div class="card-topline" aria-hidden="true"></div>
+
+      <div class="setup-panel" id="setup-panel">
+        <h2>Choose your challenge</h2>
+        <p class="setup-copy">Each level has its own ten-question set. Correct answers earn more points at higher difficulties.</p>
+        <div class="difficulty-wrap">
+          <label class="difficulty-label" for="difficulty">Difficulty</label>
+          <select class="difficulty-select" id="difficulty">
+            <option value="easy">Easy · 10 points per correct answer</option>
+            <option value="medium">Medium · 15 points per correct answer</option>
+            <option value="hard">Hard · 20 points per correct answer</option>
+          </select>
+          <p class="difficulty-help" id="difficulty-help">A welcoming mix of BYU sports milestones and familiar names.</p>
+        </div>
+        <button class="primary-button" id="start-button" type="button">Start challenge <span aria-hidden="true">→</span></button>
+      </div>
+
+      <div class="game-panel" id="game-panel" hidden>
+        <div class="game-meta">
+          <span class="mode-label" id="mode-label">Easy challenge</span>
+          <span class="question-count" id="question-count">Question 1 of 10</span>
+          <span class="score-chip" id="score-display" aria-live="polite">Score: 0</span>
+        </div>
+        <div class="progress-track" id="progress-track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <p class="question-kicker" id="question-kicker">QUESTION 01</p>
+        <h2 class="question-text" id="question-text"></h2>
+        <div class="answer-grid" id="answer-grid" role="group" aria-label="Answer choices">
+          <button class="answer-button" type="button" data-answer="0"><span class="answer-letter">A</span><span class="answer-text"></span></button>
+          <button class="answer-button" type="button" data-answer="1"><span class="answer-letter">B</span><span class="answer-text"></span></button>
+          <button class="answer-button" type="button" data-answer="2"><span class="answer-letter">C</span><span class="answer-text"></span></button>
+          <button class="answer-button" type="button" data-answer="3"><span class="answer-letter">D</span><span class="answer-text"></span></button>
+        </div>
+        <div class="feedback" id="feedback" aria-live="polite" aria-atomic="true"></div>
+        <div class="game-actions">
+          <button class="primary-button" id="next-button" type="button" hidden>Next question <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+
+      <div class="results-panel" id="results-panel" aria-live="polite" hidden>
+        <div class="result-emblem" aria-hidden="true">★</div>
+        <p class="eyebrow" id="results-eyebrow">CHALLENGE COMPLETE</p>
+        <h2 id="results-title">Nice work.</h2>
+        <p class="result-score" id="final-score">0</p>
+        <p class="result-detail" id="final-detail">0 out of 10 correct</p>
+        <p class="result-note" id="result-note"></p>
+        <div class="result-actions">
+          <button class="primary-button" id="play-again-button" type="button">Play again <span aria-hidden="true">↻</span></button>
+          <button class="secondary-button" id="change-difficulty-button" type="button">Choose difficulty</button>
+        </div>
+      </div>
+    </section>
+
+    <details class="sources">
+      <summary>Official sources for the trivia facts</summary>
+      <ul>
+        <li><a href="https://byucougars.com/1984-national-championship" target="_blank" rel="noopener noreferrer">1984 football national championship</a></li>
+        <li><a href="https://byucougars.com/heisman-trophy-winner-ty-detmer" target="_blank" rel="noopener noreferrer">Ty Detmer and the Heisman</a></li>
+        <li><a href="https://byucougars.com/football-facilities" target="_blank" rel="noopener noreferrer">Football facilities and stadium history</a></li>
+        <li><a href="https://byucougars.com/news/2024/08/06/byu-football-100-seasons-great-moments" target="_blank" rel="noopener noreferrer">BYU football historic moments</a></li>
+        <li><a href="https://byucougars.com/mens-cross-country-national-champions" target="_blank" rel="noopener noreferrer">Men’s cross country national champions</a></li>
+        <li><a href="https://byucougars.com/news/2024/11/23/mens-cross-country-crowned-national-champions" target="_blank" rel="noopener noreferrer">2024 men’s cross country championship</a></li>
+        <li><a href="https://byucougars.com/news/2021/12/9/byu-womens-soccer-2021-season-review" target="_blank" rel="noopener noreferrer">2021 women’s soccer season</a></li>
+        <li><a href="https://byucougars.com/history" target="_blank" rel="noopener noreferrer">BYU Athletics conference history</a></li>
+        <li><a href="https://byucougars.com/news/2023/01/31/byu-announces-2023-football-schedule-and-inaugural-big-12-matchups" target="_blank" rel="noopener noreferrer">BYU’s inaugural Big 12 season</a></li>
+      </ul>
+    </details>
+    <p class="page-footer">BYU Sports Media Portfolio · Trivia facts sourced from BYU Athletics</p>
+  </main>
+
+  <script>
+    const questionPools = {
+      easy: [
+        { question: "In what year did BYU football win its national championship?", answers: ["1980", "1984", "1990", "1996"], correct: 1, explanation: "BYU finished 13–0 in 1984 and claimed the national championship." },
+        { question: "Which team did BYU defeat in the 1984 Holiday Bowl?", answers: ["Michigan", "Pittsburgh", "SMU", "Baylor"], correct: 0, explanation: "BYU beat Michigan 24–17 in the Holiday Bowl to complete its perfect 1984 season." },
+        { question: "What is BYU’s athletic nickname?", answers: ["Utes", "Aggies", "Cougars", "Wildcats"], correct: 2, explanation: "BYU’s teams are known as the Cougars." },
+        { question: "Which BYU quarterback won the Heisman Trophy?", answers: ["Steve Young", "Robbie Bosco", "Jim McMahon", "Ty Detmer"], correct: 3, explanation: "Ty Detmer won the Heisman Trophy in 1990." },
+        { question: "What is BYU football’s home stadium called?", answers: ["Rice-Eccles Stadium", "LaVell Edwards Stadium", "Cougar Field", "Mountain America Stadium"], correct: 1, explanation: "BYU football plays at LaVell Edwards Stadium in Provo." },
+        { question: "Which team did BYU beat in the 1980 ‘Miracle Bowl’?", answers: ["SMU", "Michigan", "Pittsburgh", "Missouri"], correct: 0, explanation: "BYU rallied to beat SMU 46–45 in the 1980 Holiday Bowl, known as the Miracle Bowl." },
+        { question: "What was BYU football’s first season in the Big 12?", answers: ["2021", "2022", "2023", "2024"], correct: 2, explanation: "BYU began its first Big 12 football season in 2023." },
+        { question: "What year did BYU men’s cross country win its first NCAA team title?", answers: ["1999", "2004", "2019", "2024"], correct: 2, explanation: "The men’s team won its first NCAA team championship in 2019." },
+        { question: "In which year did BYU women’s soccer finish as the national runner-up?", answers: ["2017", "2019", "2021", "2024"], correct: 2, explanation: "BYU women’s soccer finished as national runner-up in 2021." },
+        { question: "Which is one of BYU men’s volleyball’s NCAA championship years?", answers: ["1995", "2001", "2008", "2014"], correct: 1, explanation: "BYU men’s volleyball won NCAA titles in 1999, 2001, and 2004." }
+      ],
+      medium: [
+        { question: "What was the final score when BYU beat Michigan in the 1984 Holiday Bowl?", answers: ["24–17", "21–17", "27–24", "31–21"], correct: 0, explanation: "BYU won the 1984 Holiday Bowl 24–17." },
+        { question: "What was BYU football’s record during its 1984 national championship season?", answers: ["11–1", "12–1", "13–0", "14–1"], correct: 2, explanation: "The Cougars went undefeated, finishing the season 13–0." },
+        { question: "Which opponent did BYU face in ESPN’s first live college football telecast?", answers: ["Michigan", "Pittsburgh", "SMU", "Hawaii"], correct: 1, explanation: "The 1984 season opener was at Pittsburgh, then ranked No. 3." },
+        { question: "What was LaVell Edwards Stadium originally called?", answers: ["Cougar Stadium", "Edwards Field", "BYU Bowl", "Provo Stadium"], correct: 0, explanation: "The venue was originally known as Cougar Stadium." },
+        { question: "In what year was the football stadium built?", answers: ["1958", "1964", "1972", "1982"], correct: 1, explanation: "BYU’s football facilities history says the stadium was built in 1964." },
+        { question: "How many points did Ty Detmer receive in the 1990 Heisman vote?", answers: ["1,177", "1,320", "1,482", "1,605"], correct: 2, explanation: "Detmer received 1,482 points, ahead of runner-up Raghib ‘Rocket’ Ismail’s 1,177." },
+        { question: "Which set lists BYU men’s volleyball’s three NCAA championship seasons?", answers: ["1997, 1999, 2001", "1999, 2001, 2004", "2001, 2004, 2006", "1999, 2004, 2010"], correct: 1, explanation: "The program’s NCAA championship years were 1999, 2001, and 2004." },
+        { question: "How many points did BYU men’s cross country score to win the 2024 NCAA title?", answers: ["109", "124", "137", "147"], correct: 1, explanation: "BYU won the 2024 men’s team championship with 124 points." },
+        { question: "Which school finished second to BYU at the 2024 men’s NCAA cross country championship?", answers: ["Arkansas", "Wisconsin", "Iowa State", "Northern Arizona"], correct: 2, explanation: "Iowa State finished second with 137 points, 13 behind BYU." },
+        { question: "What was BYU women’s soccer’s record in its 2021 national runner-up season?", answers: ["15–4–3", "16–6–1", "17–5–2", "18–4–1"], correct: 2, explanation: "BYU completed the 2021 season with a 17–5–2 record." }
+      ],
+      hard: [
+        { question: "By how many points did Ty Detmer beat Raghib ‘Rocket’ Ismail in the 1990 Heisman vote?", answers: ["205", "305", "405", "505"], correct: 1, explanation: "Detmer received 1,482 points to Ismail’s 1,177, a difference of 305." },
+        { question: "How many Associated Press first-place votes did BYU receive in the final 1984 poll?", answers: ["28", "33", "38", "44"], correct: 2, explanation: "The final AP poll listed BYU first with 38 first-place votes and 1,160 points." },
+        { question: "How many total points did BYU receive in the final 1984 Associated Press poll?", answers: ["1,092", "1,140", "1,160", "1,177"], correct: 2, explanation: "BYU finished first in the AP poll with 1,160 points." },
+        { question: "In the 1980 Miracle Bowl, how far behind was BYU with 3:58 remaining?", answers: ["10 points", "14 points", "20 points", "24 points"], correct: 2, explanation: "BYU trailed SMU 45–25, a 20-point deficit, with under four minutes left." },
+        { question: "By how many points did BYU win the 2024 men’s NCAA cross country championship over Iowa State?", answers: ["9", "13", "17", "21"], correct: 1, explanation: "BYU scored 124 points to Iowa State’s 137, a 13-point margin." },
+        { question: "What place did BYU’s Casey Clinger earn at the 2024 NCAA men’s cross country meet?", answers: ["Fourth", "Sixth", "Eighth", "Twelfth"], correct: 1, explanation: "Clinger led BYU, finishing sixth overall." },
+        { question: "How many goals did BYU women’s soccer score during the 2021 season?", answers: ["63", "70", "77", "84"], correct: 2, explanation: "BYU scored 77 goals in 2021, averaging 3.50 per game." },
+        { question: "Which team beat BYU in the 2021 NCAA women’s soccer championship game?", answers: ["Florida State", "Virginia", "Alabama", "North Carolina"], correct: 0, explanation: "Florida State defeated BYU in a penalty-kick finish in the national championship game." },
+        { question: "Since what year has BYU men’s volleyball competed in the MPSF?", answers: ["1984", "1990", "1996", "2001"], correct: 1, explanation: "BYU Athletics history notes the men’s volleyball program has competed in the MPSF since 1990." },
+        { question: "What seating capacity does BYU Athletics list for LaVell Edwards Stadium?", answers: ["58,250", "60,500", "62,073", "65,000"], correct: 2, explanation: "BYU Athletics lists LaVell Edwards Stadium’s capacity as 62,073." }
+      ]
+    };
+
+    const pointValues = { easy: 10, medium: 15, hard: 20 };
+    const difficultyDescriptions = {
+      easy: "A welcoming mix of BYU sports milestones and familiar names.",
+      medium: "Dig into championship details, scores, and program history.",
+      hard: "A deeper test of BYU records, numbers, and historic moments."
+    };
+    const setupPanel = document.getElementById('setup-panel');
+    const gamePanel = document.getElementById('game-panel');
+    const resultsPanel = document.getElementById('results-panel');
+    const difficultySelect = document.getElementById('difficulty');
+    const difficultyHelp = document.getElementById('difficulty-help');
+    const modeLabel = document.getElementById('mode-label');
+    const questionCount = document.getElementById('question-count');
+    const scoreDisplay = document.getElementById('score-display');
+    const progressTrack = document.getElementById('progress-track');
+    const progressFill = document.getElementById('progress-fill');
+    const questionKicker = document.getElementById('question-kicker');
+    const questionText = document.getElementById('question-text');
+    const answerButtons = Array.from(document.querySelectorAll('.answer-button'));
+    const feedback = document.getElementById('feedback');
+    const nextButton = document.getElementById('next-button');
+
+    let currentDifficulty = 'easy';
+    let currentQuestions = questionPools.easy;
+    let currentQuestionIndex = 0;
+    let currentScore = 0;
+    let correctAnswers = 0;
+    let answerLocked = false;
+
+    difficultySelect.addEventListener('change', function () {
+      difficultyHelp.textContent = difficultyDescriptions[difficultySelect.value];
+    });
+
+    document.getElementById('start-button').addEventListener('click', function () {
+      startGame(difficultySelect.value);
+    });
+
+    document.getElementById('play-again-button').addEventListener('click', function () {
+      startGame(currentDifficulty);
+    });
+
+    document.getElementById('change-difficulty-button').addEventListener('click', function () {
+      resultsPanel.hidden = true;
+      gamePanel.hidden = true;
+      setupPanel.hidden = false;
+      difficultySelect.focus();
+    });
+
+    document.getElementById('answer-grid').addEventListener('click', function (event) {
+      const chosenButton = event.target.closest('.answer-button');
+      if (!chosenButton || answerLocked) return;
+      checkAnswer(Number(chosenButton.dataset.answer));
+    });
+
+    nextButton.addEventListener('click', function () {
+      currentQuestionIndex += 1;
+      if (currentQuestionIndex >= currentQuestions.length) {
+        showResults();
+      } else {
+        renderQuestion();
+      }
+    });
+
+    function startGame(difficulty) {
+      currentDifficulty = difficulty;
+      currentQuestions = questionPools[difficulty];
+      currentQuestionIndex = 0;
+      currentScore = 0;
+      correctAnswers = 0;
+      setupPanel.hidden = true;
+      resultsPanel.hidden = true;
+      gamePanel.hidden = false;
+      modeLabel.textContent = difficulty.charAt(0).toUpperCase() + difficulty.slice(1) + ' challenge';
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answerLocked = false;
+      const question = currentQuestions[currentQuestionIndex];
+      const number = currentQuestionIndex + 1;
+      questionCount.textContent = 'Question ' + number + ' of ' + currentQuestions.length;
+      questionKicker.textContent = 'QUESTION ' + String(number).padStart(2, '0');
+      questionText.textContent = question.question;
+      scoreDisplay.textContent = 'Score: ' + currentScore;
+      progressFill.style.width = ((currentQuestionIndex / currentQuestions.length) * 100) + '%';
+      progressTrack.setAttribute('aria-valuenow', String(currentQuestionIndex));
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+      nextButton.hidden = true;
+      nextButton.innerHTML = currentQuestionIndex === currentQuestions.length - 1
+        ? 'See results <span aria-hidden="true">→</span>'
+        : 'Next question <span aria-hidden="true">→</span>';
+
+      answerButtons.forEach(function (button, index) {
+        button.disabled = false;
+        button.className = 'answer-button';
+        button.querySelector('.answer-text').textContent = question.answers[index];
+      });
+    }
+
+    function checkAnswer(answerIndex) {
+      if (answerLocked) return;
+      answerLocked = true;
+      const question = currentQuestions[currentQuestionIndex];
+      const isCorrect = answerIndex === question.correct;
+
+      answerButtons.forEach(function (button, index) {
+        button.disabled = true;
+        if (index === question.correct) button.classList.add('is-correct');
+        if (index === answerIndex && !isCorrect) button.classList.add('is-wrong');
+      });
+
+      if (isCorrect) {
+        correctAnswers += 1;
+        currentScore += pointValues[currentDifficulty];
+      }
+      scoreDisplay.textContent = 'Score: ' + currentScore;
+
+      const title = isCorrect ? 'Correct! +' + pointValues[currentDifficulty] + ' points' : 'Not quite';
+      const answerText = question.answers[question.correct];
+      feedback.innerHTML = '<p class="feedback-title"></p><p class="feedback-copy"></p>';
+      feedback.querySelector('.feedback-title').textContent = title;
+      feedback.querySelector('.feedback-copy').textContent = isCorrect
+        ? question.explanation
+        : 'The correct answer is ' + answerText + '. ' + question.explanation;
+      feedback.classList.add('has-message', isCorrect ? 'correct' : 'incorrect');
+      progressFill.style.width = (((currentQuestionIndex + 1) / currentQuestions.length) * 100) + '%';
+      progressTrack.setAttribute('aria-valuenow', String(currentQuestionIndex + 1));
+      nextButton.hidden = false;
+      nextButton.focus();
+    }
+
+    function showResults() {
+      gamePanel.hidden = true;
+      resultsPanel.hidden = false;
+      const maximumScore = currentQuestions.length * pointValues[currentDifficulty];
+      const percent = Math.round((correctAnswers / currentQuestions.length) * 100);
+      document.getElementById('final-score').textContent = currentScore + ' / ' + maximumScore;
+      document.getElementById('final-detail').textContent = correctAnswers + ' out of ' + currentQuestions.length + ' correct · ' + percent + '%';
+      document.getElementById('results-eyebrow').textContent = currentDifficulty.toUpperCase() + ' CHALLENGE COMPLETE';
+
+      let resultTitle = 'Keep building your Cougar knowledge.';
+      let resultNote = 'Thanks for playing. Try another round to improve your score.';
+      if (percent === 100) {
+        resultTitle = 'Perfect round!';
+        resultNote = 'You got every question right. That is an outstanding display of BYU sports knowledge.';
+      } else if (percent >= 70) {
+        resultTitle = 'Strong performance.';
+        resultNote = 'You know your BYU sports history. Play again or raise the difficulty for another challenge.';
+      } else if (percent >= 40) {
+        resultTitle = 'Good effort.';
+        resultNote = 'You have a solid start. Review the official sources and come back for another round.';
+      }
+      document.getElementById('results-title').textContent = resultTitle;
+      document.getElementById('result-note').textContent = resultNote;
+      document.getElementById('play-again-button').focus();
+    }
+  </script>
+</body>
+</html>
